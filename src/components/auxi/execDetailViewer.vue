@@ -222,7 +222,7 @@ html {
   }
   
   // 行需要以正则指定如何分割成列
-  const text2tableFormat = (content, lineSplit, lineRegex, colNames, colNamesGenerate) => {
+  const text2tableFormat = (content, lineSplit, lineRegexs, colNames, colNamesGenerate) => {
     console.log('text2table')
     let allLines = content.split(lineSplit)
     let contentLines = allLines
@@ -232,12 +232,14 @@ html {
       // 通过匹配一行判断有多少个字段，如果都不匹配，则设置只有一个字段
       let tableColumnNamesRaw = []
       for (let [i, line] of allLines.entries()) {
-        let match = line.trim().match(lineRegex)
-        if (match) {
+        // 找出当前行能匹配上的第一个正则
+        const matchedRegex = lineRegexs.find(regex => line.trim().match(regex))
+        if (matchedRegex) {
+          let match = line.trim().match(matchedRegex)
           tableColumnNamesRaw = match.slice(1)
-          break
-        } 
-      }
+          break;
+        }
+      } 
       if (tableColumnNamesRaw.length === 0){
         tableColumnNamesRaw = ['_1']
       }
@@ -263,7 +265,11 @@ html {
     delete tableColumns.value[tableColumns.value.length-1].width
   
     let lineLists = contentLines.map(lineRaw => {
-      let match = lineRaw.trim().match(lineRegex)
+      let match = null
+      for (let regex of lineRegexs) {
+        match = lineRaw.trim().match(regex)
+        if (match) { break }
+      }
       if (match) {
         return match.slice(1)
       } else {
@@ -292,18 +298,23 @@ html {
       tableFormat(content, '\n', '|', [/^-+(?:\+-+)+$/,/^\(\d+\srows\)$/], [], 1)
     } else if (type === 'ansible-result') {
       let colNames = ['host','status','return','ouput']
-      let lineSplit = /(?=^.* \| .* \| rc=\d+ >>\n)/m
-      let lineRegex = /^(.+?)\s*\|\s*(.+?)\s*\|\s*rc=(\d+)\s*>>\n([\s\S]+)$/ 
-      text2tableFormat(content, lineSplit, lineRegex, colNames, 0)
+      // let lineSplit = /(?=^.* \| .* \| rc=\d+ >>\n)/m
+      // let lineSplit = /(?=^.* \| .*)/m
+      let lineSplit = /(?:(?=^.* \| .* \| rc=\d+ >>\n)|(?=^.* \| .* => \{\n))/m
+      // let lineRegex = /^(.+?)\s*\|\s*(.+?)\s*\|\s*rc=(\d+)\s*>>\n([\s\S]+)$/
+      let lineRegexs = [/^(.+?)\s*\|\s*(.+?)\s*\|\s*rc=(\d+)\s*>>\n([\s\S]+)$/, 
+                        /^(.+?)\s*\|\s*(\w+?)(\W+?)\s*=>\s*\{\n([\s\S]+)\}$/,
+                       ]
+      text2tableFormat(content, lineSplit, lineRegexs, colNames, 0)
     } else if (type === 'crontab-result') {
       let colNames = ['minute','hour','day','month','week','command']
       let lineSplit = '\n'
-      let lineRegex = /^([^#]+?)\s+(.+?)\s+(.+?)\s+(.+?)\s+(.+?)\s+(.+)$/
-      text2tableFormat(content, lineSplit, lineRegex, colNames, 0)
+      let lineRegexs = [/^([^#]+?)\s+(.+?)\s+(.+?)\s+(.+?)\s+(.+?)\s+(.+)$/]
+      text2tableFormat(content, lineSplit, lineRegexs, colNames, 0)
     } else if (type === 'common-table') {
       tableFormat(content, new RegExp(lineSpliter.value, 'm'), new RegExp(columnSpliter.value), [], [], tableColumnNamesGenerate.value)
     } else if (type === 'text2table') {
-      text2tableFormat(content, new RegExp(lineSpliter.value, 'm'), new RegExp(lineFormatRegexp.value), [], tableColumnNamesGenerate.value)
+      text2tableFormat(content, new RegExp(lineSpliter.value, 'm'), [new RegExp(lineFormatRegexp.value)], [], tableColumnNamesGenerate.value)
     } else if (type === 'html') {
       formatContent.value = content
     } else if (type === 'txt') {
