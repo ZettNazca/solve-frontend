@@ -3,6 +3,15 @@
     position: fixed;
     height: 100%;
     z-index: 10000;
+    width: 200px;
+    transition: width 0.3s ease-in-out;
+    overflow: auto;
+    background: #515a6e;
+  }
+
+  #sidebar-menu-con.shrink {
+    width: 60px;
+    overflow: visible;
   }
 
 </style>
@@ -10,13 +19,13 @@
   <div id="main">
     <!--首页左边-->
     <div id="sidebar-menu-con"
-         :style="{width: hideMenuText?'60px':'200px', overflow: hideMenuText ? 'visible' : 'auto', background: '#515a6e'}">
+         :class="{ 'shrink': hideMenuText }">
       <sidebar-menu v-if="!hideMenuText" :menuList="menuList" :iconSize="18"/>
       <sidebar-menu-shrink v-else :menuList="menuList"/>
     </div>
 
     <!--首页右边-->
-    <div :style="{paddingLeft: hideMenuText?'60px':'200px'}">
+    <div :style="{paddingLeft: hideMenuText?'60px':'200px'}" style="transition: padding-left 0.3s ease-in-out;">
       <!--右边头部-->
       <div >
         <div style="height: 60px;background: #fff;">
