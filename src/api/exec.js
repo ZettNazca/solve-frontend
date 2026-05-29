@@ -28,7 +28,7 @@ export default {
   },
   postSession: function (filter,params) {
     return request({
-      url: `/session/?filter=${filter}`,
+      url: `/session/base?filter=${filter}`,
       method: 'post',
       data: params
     })
