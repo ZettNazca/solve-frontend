@@ -1,44 +1,38 @@
 <template>
   <div>
-    <Row>
-      <Card>
-        <template #title style="height: 32px">
-          <Button type="info" icon="md-add" @click.native="targetinfoAdd()">{{ $t('addHost') }}</Button>
-          <Switch size="large" @on-change="onlineFilter" style="margin-left: 50px">
-            <template #open>
-              <span>{{ $t('connect') }}</span>
-            </template>
-            <template #close>
-              <span>{{ $t('all') }}</span>
-            </template>
-          </Switch>
-          <div style="float:right;margin-right: 0px">
-            <Input v-model="searchWord" @on-search="search()" search enter-button :placeholder="$t('searchTips')" style="width: 350px"/>
-          </div>
+    <Card>
+      <template #title style="height: 32px">
+        <Button type="info" icon="md-add" @click.native="targetinfoAdd()">{{ $t('addHost') }}</Button>
+        <Switch size="large" @on-change="onlineFilter" style="margin-left: 50px">
+          <template #open>
+            <span>{{ $t('connect') }}</span>
+          </template>
+          <template #close>
+            <span>{{ $t('all') }}</span>
+          </template>
+        </Switch>
+        <div style="float:right;margin-right: 0px">
+          <Input v-model="searchWord" @on-search="search()" search enter-button :placeholder="$t('searchTips')" style="width: 350px"/>
+        </div>
+      </template>
+      
+      <Table border :columns="columns" :data="tableData" @on-row-dblclick="targetinfoDetail" stripe size="small">
+        <template #operation="{ row, index }">                
+          <Button v-if="row['is_conn'] === 0" type="warning" size="small" @click="createConn(row)">{{ $t('createConnect') }}</Button>
+          <Button v-else-if="row['is_conn'] === 1" type="success" size="small" @click="closeConn(row)">{{ $t('closeConnect') }}</Button>
+          <Button v-else-if="row['is_conn'] === 2" type="success" loading size="small" >{{ $t('closeConnecting') }}</Button>
+          <Button v-else-if="row['is_conn'] === 3" type="warning" loading size="small" >{{ $t('createConnecting') }}</Button>
         </template>
-        
-        <Row>
-          <Col span="24">
-            <Table border :columns="columns" :data="tableData" @on-row-dblclick="targetinfoDetail" stripe size="small">
-              <template #operation="{ row, index }">                
-                <Button v-if="row['is_conn'] === 0" type="warning" size="small" @click="createConn(row)">{{ $t('createConnect') }}</Button>
-                <Button v-else-if="row['is_conn'] === 1" type="success" size="small" @click="closeConn(row)">{{ $t('closeConnect') }}</Button>
-                <Button v-else-if="row['is_conn'] === 2" type="success" loading size="small" >{{ $t('closeConnecting') }}</Button>
-                <Button v-else-if="row['is_conn'] === 3" type="warning" loading size="small" >{{ $t('createConnecting') }}</Button>
-              </template>
-              <template #detail="{ row, index }">
-                <Button type="success" size="small" @click="targetinfoDetail(row)">{{ $t('detail') }}</Button>
-              </template>
-              <template #delete="{ row, index }">
-                <Button type="error" size="small" @click="delTarget(row.name)">{{ $t('delete') }}</Button>
-              </template>
-            </Table>
-          </Col>
-        </Row>
-        <br>
-        <Page :total="pageNumber" @on-change="getCurrentPage" :page-size="pageSize" :model-value="currentPage" show-elevator show-total></Page>
-      </Card>
-    </Row>
+        <template #detail="{ row, index }">
+          <Button type="success" size="small" @click="targetinfoDetail(row)">{{ $t('detail') }}</Button>
+        </template>
+        <template #delete="{ row, index }">
+          <Button type="error" size="small" @click="delTarget(row.name)">{{ $t('delete') }}</Button>
+        </template>
+      </Table>
+      <br>
+      <Page :total="pageNumber" @on-change="getCurrentPage" :page-size="pageSize" :model-value="currentPage" show-elevator show-total></Page>
+    </Card>
 
     <Modal v-model="openswitch" footer-hide width="50%">
       <template #header>          
