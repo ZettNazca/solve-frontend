@@ -1,8 +1,4 @@
 <style>
-html {
-  overflow-x: scroll !important; /* 始终显示水平滚动条 */
-}
-
 .format-content {
   line-height: 1.6;
   font-size: 16px;
@@ -211,7 +207,7 @@ html {
       }
     })
   
-    let columnWidth = (screen.width-1)/tableColumns.value.length
+    let columnWidth = (window.innerWidth-20)/tableColumns.value.length
     tableColumns.value.forEach((item,i) => {
       item['width'] = columnWidth
     })
